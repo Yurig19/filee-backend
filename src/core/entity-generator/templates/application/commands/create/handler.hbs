@@ -1,0 +1,30 @@
+import { BadRequestException, Inject } from '@nestjs/common';
+import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
+import { INJECTION_TOKENS } from '../../../domain/constants/injection-token';
+import { I{{entityPascal}}Repository } from '../../../domain/interfaces/{{entityKebab}}-repository.interface';
+import { Read{{entityPascal}}Dto } from '../../dtos/read-{{entityKebab}}.dto';
+import { Create{{entityPascal}}Command } from './create-{{entityKebab}}.command';
+
+@CommandHandler(Create{{entityPascal}}Command)
+export class Create{{entityPascal}}Handler
+  implements ICommandHandler<Create{{entityPascal}}Command>
+{
+  constructor(
+    @Inject(INJECTION_TOKENS.{{entityConst}}_REPOSITORY)
+    private readonly {{entityCamel}}Repository: I{{entityPascal}}Repository
+  ) {}
+
+  async execute(command: Create{{entityPascal}}Command): Promise<Read{{entityPascal}}Dto> {
+    const created = await this.{{entityCamel}}Repository.create(
+      command.create{{entityPascal}}Dto
+    );
+
+    if (!created) {
+      throw new BadRequestException('Failed to create {{entityKebab}}');
+    }
+
+    return {
+{{{readDtoMapFromCreated}}}
+    };
+  }
+}

@@ -1,0 +1,42 @@
+import { BadRequestException } from '@nestjs/common';
+import { Create{{entityPascal}}Command } from './create-{{entityKebab}}.command';
+import { Create{{entityPascal}}Handler } from './create-{{entityKebab}}.handler';
+
+describe('Create{{entityPascal}}Handler', () => {
+  const {{entityCamel}}Repository = {
+    create: jest.fn(),
+  };
+
+  let handler: Create{{entityPascal}}Handler;
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    handler = new Create{{entityPascal}}Handler({{entityCamel}}Repository as never);
+  });
+
+  it('should create and return read dto', async () => {
+    const now = new Date();
+    const created = {
+{{{createdMockFields}}}
+    };
+
+    {{entityCamel}}Repository.create.mockResolvedValue(created);
+
+    const result = await handler.execute(
+      new Create{{entityPascal}}Command({} as never)
+    );
+
+    expect({{entityCamel}}Repository.create).toHaveBeenCalledTimes(1);
+    expect(result).toEqual({
+{{{createdExpectFields}}}
+    });
+  });
+
+  it('should throw BadRequestException when create fails', async () => {
+    {{entityCamel}}Repository.create.mockResolvedValue(null);
+
+    await expect(
+      handler.execute(new Create{{entityPascal}}Command({} as never))
+    ).rejects.toBeInstanceOf(BadRequestException);
+  });
+});

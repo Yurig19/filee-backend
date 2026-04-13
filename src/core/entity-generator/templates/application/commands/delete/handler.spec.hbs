@@ -1,0 +1,34 @@
+import { NotFoundException } from '@nestjs/common';
+import { Delete{{entityPascal}}Command } from './delete-{{entityKebab}}.command';
+import { Delete{{entityPascal}}Handler } from './delete-{{entityKebab}}.handler';
+
+describe('Delete{{entityPascal}}Handler', () => {
+  const {{entityCamel}}Repository = {
+    countByUuid: jest.fn(),
+    {{deleteMethod}}: jest.fn(),
+  };
+
+  let handler: Delete{{entityPascal}}Handler;
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    handler = new Delete{{entityPascal}}Handler({{entityCamel}}Repository as never);
+  });
+
+  it('should delete successfully', async () => {
+    {{entityCamel}}Repository.countByUuid.mockResolvedValue(1);
+
+    const result = await handler.execute(new Delete{{entityPascal}}Command('uuid-1'));
+
+    expect({{entityCamel}}Repository.{{deleteMethod}}).toHaveBeenCalledWith('uuid-1');
+    expect(result.success).toBe(true);
+  });
+
+  it('should throw NotFoundException when uuid does not exist', async () => {
+    {{entityCamel}}Repository.countByUuid.mockResolvedValue(0);
+
+    await expect(
+      handler.execute(new Delete{{entityPascal}}Command('missing'))
+    ).rejects.toBeInstanceOf(NotFoundException);
+  });
+});

@@ -1,0 +1,28 @@
+import { Module } from '@nestjs/common';
+import { CqrsModule } from '@nestjs/cqrs';
+import { Create{{entityPascal}}Handler } from './application/commands/create/create-{{entityKebab}}.handler';
+import { Delete{{entityPascal}}Handler } from './application/commands/delete/delete-{{entityKebab}}.handler';
+import { Update{{entityPascal}}Handler } from './application/commands/update/update-{{entityKebab}}.handler';
+import { List{{pluralPascal}}Handler } from './application/queries/list/list-{{entityKebab}}.handler';
+import { {{entityPascal}}ByUuidHandler } from './application/queries/get-by-uuid/{{entityKebab}}-by-uuid.handler';
+import { INJECTION_TOKENS } from './domain/constants/injection-token';
+import { {{pluralPascal}}Controller } from './http/{{moduleSegment}}.controller';
+import { {{entityPascal}}Repository } from './infrastructure/repositories/{{entityKebab}}.repository';
+
+const queryHandlers = [List{{pluralPascal}}Handler, {{entityPascal}}ByUuidHandler];
+const commandHandlers = [Create{{entityPascal}}Handler, Update{{entityPascal}}Handler, Delete{{entityPascal}}Handler];
+
+@Module({
+  imports: [CqrsModule],
+  controllers: [{{pluralPascal}}Controller],
+  providers: [
+    {
+      provide: INJECTION_TOKENS.{{entityConst}}_REPOSITORY,
+      useClass: {{entityPascal}}Repository,
+    },
+    ...commandHandlers,
+    ...queryHandlers,
+  ],
+  exports: [INJECTION_TOKENS.{{entityConst}}_REPOSITORY],
+})
+export class {{entityPascal}}Module {}

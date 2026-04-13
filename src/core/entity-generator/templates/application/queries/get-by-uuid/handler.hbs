@@ -1,0 +1,28 @@
+import { Inject, NotFoundException } from '@nestjs/common';
+import { IQueryHandler, QueryHandler } from '@nestjs/cqrs';
+import { INJECTION_TOKENS } from '../../../domain/constants/injection-token';
+import { I{{entityPascal}}Repository } from '../../../domain/interfaces/{{entityKebab}}-repository.interface';
+import { Read{{entityPascal}}Dto } from '../../dtos/read-{{entityKebab}}.dto';
+import { {{entityPascal}}ByUuidQuery } from './{{entityKebab}}-by-uuid.query';
+
+@QueryHandler({{entityPascal}}ByUuidQuery)
+export class {{entityPascal}}ByUuidHandler
+  implements IQueryHandler<{{entityPascal}}ByUuidQuery>
+{
+  constructor(
+    @Inject(INJECTION_TOKENS.{{entityConst}}_REPOSITORY)
+    private readonly {{entityCamel}}Repository: I{{entityPascal}}Repository
+  ) {}
+
+  async execute(query: {{entityPascal}}ByUuidQuery): Promise<Read{{entityPascal}}Dto> {
+    const found = await this.{{entityCamel}}Repository.findByUuid(query.uuid);
+
+    if (!found) {
+      throw new NotFoundException('{{entityPascal}} not found');
+    }
+
+    return {
+{{{readDtoMapFromFound}}}
+    };
+  }
+}

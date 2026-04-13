@@ -1,0 +1,3 @@
+export const INJECTION_TOKENS = {
+  ROLE_REPOSITORY: Symbol('ROLE_REPOSITORY'),
+};

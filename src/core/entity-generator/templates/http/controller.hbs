@@ -1,0 +1,115 @@
+import { ApiController } from '@/core/decorators/api-controller.decorator';
+import { ApiEndpoint } from '@/core/decorators/methods.decorator';
+import { DeleteDto } from '@/core/dtos/delete.dto';
+import { Body, ParseIntPipe, ParseUUIDPipe, Query } from '@nestjs/common';
+import { CommandBus, QueryBus } from '@nestjs/cqrs';
+import { Create{{entityPascal}}Command } from '../application/commands/create/create-{{entityKebab}}.command';
+import { Delete{{entityPascal}}Command } from '../application/commands/delete/delete-{{entityKebab}}.command';
+import { Update{{entityPascal}}Command } from '../application/commands/update/update-{{entityKebab}}.command';
+import { Create{{entityPascal}}Dto } from '../application/dtos/create-{{entityKebab}}.dto';
+import { List{{pluralPascal}}Dto } from '../application/dtos/list-{{entityKebab}}.dto';
+import { Read{{entityPascal}}Dto } from '../application/dtos/read-{{entityKebab}}.dto';
+import { Update{{entityPascal}}Dto } from '../application/dtos/update-{{entityKebab}}.dto';
+import { {{entityPascal}}ByUuidQuery } from '../application/queries/get-by-uuid/{{entityKebab}}-by-uuid.query';
+import { List{{pluralPascal}}Query } from '../application/queries/list/list-{{entityKebab}}.query';
+
+@ApiController('{{moduleSegment}}')
+export class {{pluralPascal}}Controller {
+  constructor(
+    private readonly commandBus: CommandBus,
+    private readonly queryBus: QueryBus
+  ) {}
+
+  @ApiEndpoint({
+    method: 'POST',
+    bodyType: Create{{entityPascal}}Dto,
+    responseType: Read{{entityPascal}}Dto,
+    path: '/create',
+    summary: 'Create a new {{entityKebab}}',
+    description: 'Accepts {{entityKebab}} data and creates a new record in the system.',
+    operationId: 'create{{entityPascal}}',
+    successDescription: '{{entityPascal}} successfully created',
+    isAuth: true,
+  })
+  async create(@Body() dto: Create{{entityPascal}}Dto): Promise<Read{{entityPascal}}Dto> {
+    return this.commandBus.execute(new Create{{entityPascal}}Command(dto));
+  }
+
+  @ApiEndpoint({
+    method: 'GET',
+    responseType: Read{{entityPascal}}Dto,
+    path: '/find-by-uuid',
+    summary: 'Find a {{entityKebab}} by UUID',
+    description: 'Retrieves a {{entityKebab}} based on the provided UUID parameter.',
+    operationId: 'getBy{{entityPascal}}Uuid',
+    successDescription: '{{entityPascal}} successfully found',
+    isAuth: true,
+    queries: [
+      { name: 'uuid', type: String, required: true, description: '{{entityPascal}} UUID' },
+    ],
+  })
+  async getByUuid(@Query('uuid', ParseUUIDPipe) uuid: string): Promise<Read{{entityPascal}}Dto> {
+    return this.queryBus.execute(new {{entityPascal}}ByUuidQuery(uuid));
+  }
+
+  @ApiEndpoint({
+    method: 'GET',
+    path: '/list',
+    summary: 'List {{pluralKebab}} with pagination and search',
+    description: 'Returns a paginated list. Supports optional search.',
+    operationId: 'list{{pluralPascal}}',
+    responseType: List{{pluralPascal}}Dto,
+    isAuth: true,
+    successDescription: '{{pluralPascal}} successfully listed',
+    queries: [
+      { name: 'page', type: Number, required: true, description: 'Page number' },
+      { name: 'dataPerPage', type: Number, required: true, description: 'Items per page' },
+      { name: 'search', type: String, required: false, description: 'Optional search term' },
+    ],
+  })
+  async list(
+    @Query('page', ParseIntPipe) page: number,
+    @Query('dataPerPage', ParseIntPipe) dataPerPage: number,
+    @Query('search') search?: string
+  ): Promise<List{{pluralPascal}}Dto> {
+    return this.queryBus.execute(new List{{pluralPascal}}Query(page, dataPerPage, search));
+  }
+
+  @ApiEndpoint({
+    method: 'PUT',
+    path: '/update',
+    summary: 'Update a {{entityKebab}} by UUID',
+    description: 'Updates the {{entityKebab}} information for the specified UUID.',
+    operationId: 'update{{entityPascal}}',
+    bodyType: Update{{entityPascal}}Dto,
+    responseType: Read{{entityPascal}}Dto,
+    successDescription: '{{entityPascal}} successfully updated',
+    isAuth: true,
+    queries: [
+      { name: 'uuid', type: String, required: true, description: '{{entityPascal}} UUID' },
+    ],
+  })
+  async update(
+    @Query('uuid', ParseUUIDPipe) uuid: string,
+    @Body() dto: Update{{entityPascal}}Dto
+  ): Promise<Read{{entityPascal}}Dto> {
+    return this.commandBus.execute(new Update{{entityPascal}}Command(uuid, dto));
+  }
+
+  @ApiEndpoint({
+    method: 'DELETE',
+    path: '/delete',
+    summary: 'Delete a {{entityKebab}} by UUID',
+    description: 'Deletes the {{entityKebab}} associated with the given UUID from the system.',
+    operationId: 'delete{{entityPascal}}',
+    responseType: DeleteDto,
+    isAuth: true,
+    successDescription: '{{entityPascal}} successfully deleted',
+    queries: [
+      { name: 'uuid', type: String, required: true, description: '{{entityPascal}} UUID' },
+    ],
+  })
+  async delete(@Query('uuid', ParseUUIDPipe) uuid: string): Promise<DeleteDto> {
+    return this.commandBus.execute(new Delete{{entityPascal}}Command(uuid));
+  }
+}

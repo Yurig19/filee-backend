@@ -1,0 +1,46 @@
+import { Inject } from '@nestjs/common';
+import { IQueryHandler, QueryHandler } from '@nestjs/cqrs';
+import { Prisma } from 'generated/prisma/client';
+import { INJECTION_TOKENS } from '../../../domain/constants/injection-token';
+import { I{{entityPascal}}Repository } from '../../../domain/interfaces/{{entityKebab}}-repository.interface';
+import { List{{pluralPascal}}Dto } from '../../dtos/list-{{entityKebab}}.dto';
+import { List{{pluralPascal}}Query } from './list-{{entityKebab}}.query';
+
+@QueryHandler(List{{pluralPascal}}Query)
+export class List{{pluralPascal}}Handler
+  implements IQueryHandler<List{{pluralPascal}}Query>
+{
+  constructor(
+    @Inject(INJECTION_TOKENS.{{entityConst}}_REPOSITORY)
+    private readonly {{entityCamel}}Repository: I{{entityPascal}}Repository
+  ) {}
+
+  async execute(query: List{{pluralPascal}}Query): Promise<List{{pluralPascal}}Dto> {
+    const actualPage = Math.max(query.page, 1);
+    const take = Math.max(query.dataPerPage, 1);
+    const skip = (actualPage - 1) * take;
+
+    const where: Prisma.{{entityPascal}}WhereInput = {
+{{{defaultWhere}}}
+    };
+
+{{{searchWhereBlock}}}
+
+    const { items, total } = await this.{{entityCamel}}Repository.findManyWithPagination({
+      skip,
+      take,
+      where,
+    });
+
+    const totalPages = Math.max(Math.ceil(total / take), 1);
+
+    return {
+      data: items.map((item) => ({
+{{{readDtoMapFromItem}}}
+      })),
+      actualPage,
+      total,
+      totalPages,
+    };
+  }
+}

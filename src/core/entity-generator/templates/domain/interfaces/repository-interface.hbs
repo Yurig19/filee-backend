@@ -1,0 +1,23 @@
+import { Prisma, {{entityPascal}} } from 'generated/prisma/client';
+
+export interface I{{entityPascal}}Repository {
+  create(data: Prisma.{{entityPascal}}CreateInput): Promise<{{entityPascal}}>;
+
+  findByUuid(uuid: string): Promise<{{entityPascal}} | null>;
+
+  countByUuid(uuid: string): Promise<number>;
+
+  findManyWithPagination(params: {
+    skip: number;
+    take: number;
+    where?: Prisma.{{entityPascal}}WhereInput;
+  }): Promise<{
+    items: {{entityPascal}}[];
+    total: number;
+  }>;
+
+  update(uuid: string, data: Prisma.{{entityPascal}}UpdateInput): Promise<{{entityPascal}}>;
+
+  delete(uuid: string): Promise<void>;
+{{{softDeleteContract}}}
+}

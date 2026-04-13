@@ -1,0 +1,56 @@
+import { prisma } from '@/core/lib/prisma';
+import { Injectable } from '@nestjs/common';
+import { Prisma, {{entityPascal}} } from 'generated/prisma/client';
+import { I{{entityPascal}}Repository } from '../../domain/interfaces/{{entityKebab}}-repository.interface';
+
+@Injectable()
+export class {{entityPascal}}Repository implements I{{entityPascal}}Repository {
+  async create(data: Prisma.{{entityPascal}}CreateInput): Promise<{{entityPascal}}> {
+    return prisma.{{entityCamel}}.create({ data });
+  }
+
+  async findByUuid(uuid: string): Promise<{{entityPascal}} | null> {
+    return prisma.{{entityCamel}}.findUnique({ where: { uuid } });
+  }
+
+  async countByUuid(uuid: string): Promise<number> {
+    return prisma.{{entityCamel}}.count({
+      where: { uuid{{{countWhereSuffix}}} },
+    });
+  }
+
+  async findManyWithPagination(params: {
+    skip: number;
+    take: number;
+    where?: Prisma.{{entityPascal}}WhereInput;
+  }): Promise<{ items: {{entityPascal}}[]; total: number }> {
+    const { skip, take, where } = params;
+
+    const [items, total] = await prisma.$transaction([
+      prisma.{{entityCamel}}.findMany({
+        where,
+        skip,
+        take,
+{{{orderByBlock}}}
+      }),
+      prisma.{{entityCamel}}.count({ where }),
+    ]);
+
+    return { items, total };
+  }
+
+  async update(
+    uuid: string,
+    data: Prisma.{{entityPascal}}UpdateInput
+  ): Promise<{{entityPascal}}> {
+    return prisma.{{entityCamel}}.update({
+      where: { uuid },
+      data,
+    });
+  }
+
+  async delete(uuid: string): Promise<void> {
+    await prisma.{{entityCamel}}.delete({ where: { uuid } });
+  }
+{{{softDeleteImpl}}}
+}

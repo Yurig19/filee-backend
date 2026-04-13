@@ -1,0 +1,48 @@
+import { NotFoundException } from '@nestjs/common';
+import { Update{{entityPascal}}Command } from './update-{{entityKebab}}.command';
+import { Update{{entityPascal}}Handler } from './update-{{entityKebab}}.handler';
+
+describe('Update{{entityPascal}}Handler', () => {
+  const {{entityCamel}}Repository = {
+    countByUuid: jest.fn(),
+    update: jest.fn(),
+  };
+
+  let handler: Update{{entityPascal}}Handler;
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    handler = new Update{{entityPascal}}Handler({{entityCamel}}Repository as never);
+  });
+
+  it('should update and return read dto', async () => {
+    const now = new Date();
+    const updated = {
+{{{updatedMockFields}}}
+    };
+
+    {{entityCamel}}Repository.countByUuid.mockResolvedValue(1);
+    {{entityCamel}}Repository.update.mockResolvedValue(updated);
+
+    const result = await handler.execute(
+      new Update{{entityPascal}}Command('uuid-1', {} as never)
+    );
+
+    expect({{entityCamel}}Repository.countByUuid).toHaveBeenCalledWith('uuid-1');
+    expect({{entityCamel}}Repository.update).toHaveBeenCalledWith(
+      'uuid-1',
+      {} as never
+    );
+    expect(result).toEqual({
+{{{updatedExpectFields}}}
+    });
+  });
+
+  it('should throw NotFoundException when uuid does not exist', async () => {
+    {{entityCamel}}Repository.countByUuid.mockResolvedValue(0);
+
+    await expect(
+      handler.execute(new Update{{entityPascal}}Command('missing', {} as never))
+    ).rejects.toBeInstanceOf(NotFoundException);
+  });
+});

@@ -1,0 +1,85 @@
+name: Rollback
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'Rollback environment'
+        required: true
+        default: production
+        type: choice
+        options:
+          - staging
+          - production
+      rollback_tag:
+        description: 'Tag to rollback to (ex: v1.2.2)'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  packages: read
+
+env:
+  IMAGE_REGISTRY: ghcr.io/${{ github.repository_owner }}/template-backend
+
+jobs:
+  rollback:
+    runs-on: ubuntu-latest
+    environment: ${{ github.event.inputs.environment }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Upload deploy manifests to server
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.DEPLOY_HOST }}
+          username: ${{ secrets.DEPLOY_USER }}
+          key: ${{ secrets.DEPLOY_SSH_KEY }}
+          port: ${{ secrets.DEPLOY_PORT || '22' }}
+          source: "deploy/*"
+          target: "${{ secrets.DEPLOY_PATH }}"
+          strip_components: 1
+
+      - name: Rollback on remote host
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.DEPLOY_HOST }}
+          username: ${{ secrets.DEPLOY_USER }}
+          key: ${{ secrets.DEPLOY_SSH_KEY }}
+          port: ${{ secrets.DEPLOY_PORT || '22' }}
+          script_stop: true
+          script: |
+            set -euo pipefail
+            cd "${{ secrets.DEPLOY_PATH }}"
+
+            export IMAGE_REGISTRY="${{ env.IMAGE_REGISTRY }}"
+            export IMAGE_TAG="${{ github.event.inputs.rollback_tag }}"
+
+            echo "${{ secrets.DEPLOY_ENV_FILE }}" > .env
+
+            echo "${{ secrets.GHCR_PAT }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+
+            docker compose -f docker-compose.prod.yml pull
+            docker compose -f docker-compose.prod.yml up -d --remove-orphans
+
+            for i in $(seq 1 30); do
+              if docker compose -f docker-compose.prod.yml exec -T api-gateway \
+                node -e "const p=process.env.PORT||8080;const r=require('http').request({host:'127.0.0.1',port:p,path:'/api/v1/health/ready',timeout:3000},res=>process.exit(res.statusCode===200?0:1));r.on('error',()=>process.exit(1));r.end();" \
+                && docker compose -f docker-compose.prod.yml exec -T notifications-service \
+                node -e "const p=process.env.NOTIFICATIONS_PORT||8090;const r=require('http').request({host:'127.0.0.1',port:p,path:'/health/ready',timeout:3000},res=>process.exit(res.statusCode===200?0:1));r.on('error',()=>process.exit(1));r.end();"; then
+                echo "Smoke checks passed."
+                break
+              fi
+              if [ "$i" -eq 30 ]; then
+                echo "Smoke checks failed after retries."
+                exit 1
+              fi
+              sleep 2
+            done
+
+            docker image prune -f
+
+            echo "Rollback applied to ${IMAGE_REGISTRY}:${IMAGE_TAG}"

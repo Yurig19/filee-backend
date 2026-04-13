@@ -1,0 +1,3 @@
+export const FILES_MESSAGING_TOKENS = {
+  FILES_EVENTS_CLIENT: 'FILES_EVENTS_CLIENT',
+} as const;

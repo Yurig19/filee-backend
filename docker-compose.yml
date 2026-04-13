@@ -1,0 +1,85 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: postgres_db
+    restart: always
+    environment:
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ${DB_NAME}
+    ports:
+      - "${DB_PORT}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_NAME}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: rabbitmq
+    restart: always
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  api-gateway:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      network: host
+    image: template-backend/app:local
+    pull_policy: never
+    container_name: template-backend-api-gateway
+    restart: always
+    env_file:
+      - .env
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    ports:
+      - "8080:${PORT}"
+    healthcheck:
+      test: ["CMD", "node", "-e", "const p=process.env.PORT||8080;const v=process.env.API_VERSION||'v1';const r=require('http').request({host:'127.0.0.1',port:p,path:`/api/${v}/health/ready`,timeout:3000},res=>process.exit(res.statusCode===200?0:1));r.on('error',()=>process.exit(1));r.end();"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+  notifications-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      network: host
+    image: template-backend/app:local
+    pull_policy: never
+    container_name: template-backend-notifications
+    restart: always
+    env_file:
+      - .env
+    command: ["node", "dist/src/main.notifications"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    ports:
+      - "8090:${NOTIFICATIONS_PORT}"
+    healthcheck:
+      test: ["CMD", "node", "-e", "const p=process.env.NOTIFICATIONS_PORT||8090;const r=require('http').request({host:'127.0.0.1',port:p,path:'/health/ready',timeout:3000},res=>process.exit(res.statusCode===200?0:1));r.on('error',()=>process.exit(1));r.end();"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+volumes:
+  postgres_data:

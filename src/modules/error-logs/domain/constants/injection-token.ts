@@ -1,0 +1,3 @@
+export const INJECTION_TOKENS = {
+  LOG_REPOSITORY: Symbol('LOG_REPOSITORY'),
+};

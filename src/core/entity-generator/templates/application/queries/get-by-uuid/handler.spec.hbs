@@ -1,0 +1,40 @@
+import { NotFoundException } from '@nestjs/common';
+import { {{entityPascal}}ByUuidHandler } from './{{entityKebab}}-by-uuid.handler';
+import { {{entityPascal}}ByUuidQuery } from './{{entityKebab}}-by-uuid.query';
+
+describe('{{entityPascal}}ByUuidHandler', () => {
+  const {{entityCamel}}Repository = {
+    findByUuid: jest.fn(),
+  };
+
+  let handler: {{entityPascal}}ByUuidHandler;
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    handler = new {{entityPascal}}ByUuidHandler({{entityCamel}}Repository as never);
+  });
+
+  it('should return entity by uuid', async () => {
+    const now = new Date();
+    const found = {
+{{{foundMockFields}}}
+    };
+
+    {{entityCamel}}Repository.findByUuid.mockResolvedValue(found);
+
+    const result = await handler.execute(new {{entityPascal}}ByUuidQuery('uuid-1'));
+
+    expect({{entityCamel}}Repository.findByUuid).toHaveBeenCalledWith('uuid-1');
+    expect(result).toEqual({
+{{{foundExpectFields}}}
+    });
+  });
+
+  it('should throw NotFoundException when entity does not exist', async () => {
+    {{entityCamel}}Repository.findByUuid.mockResolvedValue(null);
+
+    await expect(
+      handler.execute(new {{entityPascal}}ByUuidQuery('missing'))
+    ).rejects.toBeInstanceOf(NotFoundException);
+  });
+});

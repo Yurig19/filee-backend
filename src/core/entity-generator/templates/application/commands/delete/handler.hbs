@@ -1,0 +1,33 @@
+import { Inject, NotFoundException } from '@nestjs/common';
+import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
+import { DeleteDto } from '@/core/dtos/delete.dto';
+import { HttpStatusCodeEnum } from '@/core/enums/errors/statusCodeErrors.enum';
+import { INJECTION_TOKENS } from '../../../domain/constants/injection-token';
+import { I{{entityPascal}}Repository } from '../../../domain/interfaces/{{entityKebab}}-repository.interface';
+import { Delete{{entityPascal}}Command } from './delete-{{entityKebab}}.command';
+
+@CommandHandler(Delete{{entityPascal}}Command)
+export class Delete{{entityPascal}}Handler
+  implements ICommandHandler<Delete{{entityPascal}}Command>
+{
+  constructor(
+    @Inject(INJECTION_TOKENS.{{entityConst}}_REPOSITORY)
+    private readonly {{entityCamel}}Repository: I{{entityPascal}}Repository
+  ) {}
+
+  async execute(command: Delete{{entityPascal}}Command): Promise<DeleteDto> {
+    const exists = await this.{{entityCamel}}Repository.countByUuid(command.uuid);
+
+    if (exists === 0) {
+      throw new NotFoundException('{{entityPascal}} not found');
+    }
+
+{{{deleteExecution}}}
+
+    return {
+      success: true,
+      statusCode: HttpStatusCodeEnum.OK,
+      message: '{{entityPascal}} successfully deleted',
+    };
+  }
+}

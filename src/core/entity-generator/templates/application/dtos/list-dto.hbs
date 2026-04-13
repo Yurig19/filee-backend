@@ -1,0 +1,35 @@
+import { ApiParamDecorator } from '@/core/decorators/api-param.decorator';
+import { Read{{entityPascal}}Dto } from './read-{{entityKebab}}.dto';
+
+export class List{{pluralPascal}}Dto {
+  @ApiParamDecorator({
+    description: 'List of {{pluralKebab}}',
+    required: false,
+    type: [Read{{entityPascal}}Dto],
+  })
+  data: Read{{entityPascal}}Dto[];
+
+  @ApiParamDecorator({
+    description: 'Total items found',
+    required: false,
+    type: Number,
+    example: 42,
+  })
+  total: number;
+
+  @ApiParamDecorator({
+    description: 'Current page',
+    required: false,
+    type: Number,
+    example: 1,
+  })
+  actualPage: number;
+
+  @ApiParamDecorator({
+    description: 'Total pages',
+    required: false,
+    type: Number,
+    example: 5,
+  })
+  totalPages: number;
+}

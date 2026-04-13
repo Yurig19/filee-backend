@@ -1,0 +1,33 @@
+import { Inject, NotFoundException } from '@nestjs/common';
+import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
+import { INJECTION_TOKENS } from '../../../domain/constants/injection-token';
+import { I{{entityPascal}}Repository } from '../../../domain/interfaces/{{entityKebab}}-repository.interface';
+import { Read{{entityPascal}}Dto } from '../../dtos/read-{{entityKebab}}.dto';
+import { Update{{entityPascal}}Command } from './update-{{entityKebab}}.command';
+
+@CommandHandler(Update{{entityPascal}}Command)
+export class Update{{entityPascal}}Handler
+  implements ICommandHandler<Update{{entityPascal}}Command>
+{
+  constructor(
+    @Inject(INJECTION_TOKENS.{{entityConst}}_REPOSITORY)
+    private readonly {{entityCamel}}Repository: I{{entityPascal}}Repository
+  ) {}
+
+  async execute(command: Update{{entityPascal}}Command): Promise<Read{{entityPascal}}Dto> {
+    const exists = await this.{{entityCamel}}Repository.countByUuid(command.uuid);
+
+    if (exists === 0) {
+      throw new NotFoundException('{{entityPascal}} not found');
+    }
+
+    const updated = await this.{{entityCamel}}Repository.update(
+      command.uuid,
+      command.update{{entityPascal}}Dto
+    );
+
+    return {
+{{{readDtoMapFromUpdated}}}
+    };
+  }
+}

@@ -1,0 +1,9 @@
+import { ICommand } from '@nestjs/cqrs';
+import { Update{{entityPascal}}Dto } from '../../dtos/update-{{entityKebab}}.dto';
+
+export class Update{{entityPascal}}Command implements ICommand {
+  constructor(
+    public readonly uuid: string,
+    public readonly update{{entityPascal}}Dto: Update{{entityPascal}}Dto
+  ) {}
+}

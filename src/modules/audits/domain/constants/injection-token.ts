@@ -1,0 +1,3 @@
+export const INJECTION_TOKENS = {
+  AUDIT_REPOSITORY: Symbol('AUDIT_REPOSITORY'),
+};

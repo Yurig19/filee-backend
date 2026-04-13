@@ -1,0 +1,6 @@
+import { ICommand } from '@nestjs/cqrs';
+import { Create{{entityPascal}}Dto } from '../../dtos/create-{{entityKebab}}.dto';
+
+export class Create{{entityPascal}}Command implements ICommand {
+  constructor(public readonly create{{entityPascal}}Dto: Create{{entityPascal}}Dto) {}
+}

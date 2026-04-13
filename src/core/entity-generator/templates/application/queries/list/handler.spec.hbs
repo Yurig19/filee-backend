@@ -1,0 +1,43 @@
+import { List{{pluralPascal}}Handler } from './list-{{entityKebab}}.handler';
+import { List{{pluralPascal}}Query } from './list-{{entityKebab}}.query';
+
+describe('List{{pluralPascal}}Handler', () => {
+  const {{entityCamel}}Repository = {
+    findManyWithPagination: jest.fn(),
+  };
+
+  let handler: List{{pluralPascal}}Handler;
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    handler = new List{{pluralPascal}}Handler({{entityCamel}}Repository as never);
+  });
+
+  it('should list paginated data', async () => {
+    const now = new Date();
+
+    {{entityCamel}}Repository.findManyWithPagination.mockResolvedValue({
+      items: [
+        {
+{{{listItemMockFields}}}
+        },
+      ],
+      total: 1,
+    });
+
+    const result = await handler.execute(new List{{pluralPascal}}Query(1, 10));
+
+    expect({{entityCamel}}Repository.findManyWithPagination).toHaveBeenCalledWith({
+      skip: 0,
+      take: 10,
+      where: {
+{{{listExpectedWhere}}}
+      },
+    });
+
+    expect(result.total).toBe(1);
+    expect(result.actualPage).toBe(1);
+    expect(result.totalPages).toBe(1);
+    expect(result.data).toHaveLength(1);
+  });
+});

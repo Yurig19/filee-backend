@@ -1,0 +1,3 @@
+export const USERS_MESSAGING_TOKENS = {
+  USERS_EVENTS_CLIENT: 'USERS_EVENTS_CLIENT',
+} as const;
