@@ -1,0 +1,26 @@
+[
+  {
+    "name": "super_admin",
+    "type": "SUPER_ADMIN"
+  },
+  {
+    "name": "admin",
+    "type": "ADMIN"
+  },
+  {
+    "name": "manager",
+    "type": "MANAGER"
+  },
+  {
+    "name": "employee",
+    "type": "EMPLOYEE"
+  },
+  {
+    "name": "user",
+    "type": "USER"
+  },
+  {
+    "name": "guest",
+    "type": "GUEST"
+  }
+]

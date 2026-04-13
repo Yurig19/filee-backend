@@ -1,0 +1,3 @@
+export const INJECTION_TOKENS = {
+  FILE_REPOSITORY: Symbol('FILE_REPOSITORY'),
+};
